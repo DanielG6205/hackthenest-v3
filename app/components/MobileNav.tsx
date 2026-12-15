@@ -64,7 +64,7 @@ const MobileNav = ({ session }: Props) => {
                 faq
               </Link>
               <Link onClick={handleClick} href="#sponsors">
-                sponsors
+                past sponsors
               </Link>
               <Link
                 href={session ? "/dashboard" : "/login"}
