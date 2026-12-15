@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import useHackerText from "utils/useHackerText";
 
 
@@ -34,14 +35,13 @@ const FrontSection = () => {
             <p>Registration is open! Login here. </p>
           </div> */}
           <div className="flex flex-col gap-2">
-            <button
+            <Link
               className="gradient-bg mx-auto w-full rounded-md bg-white px-6 py-4 text-center font-mono text-lg font-medium text-black shadow-md shadow-grey duration-200 ease-in-out hover:shadow-lg hover:shadow-blue-light"
-              type="button"
-              disabled
+              href="/login"
               onMouseOver={() => animateRegister({ duration: 500 })}
             >
               {register}
-            </button>
+            </Link>
           </div>
         </div>
       </div>
