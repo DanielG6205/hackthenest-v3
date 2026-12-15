@@ -8,7 +8,7 @@ const AboutSection = () => {
       </div>
       <article className="-mx-8 flex flex-col rounded-r-3xl bg-black p-8 text-xl text-white sm:rounded-3xl sm:rounded-tl-none md:flex-row">
         {/* <div className="xl:w-1/2"> */}
-        This September, join 300 hackers for the DMV area&apos;s largest high
+        On March 20–21, 2027, join 300 hackers for the DMV area&apos;s largest high
         school hackathon. Hack the Nest is a collaborative coding event where
         participants (also called hackers) bring their innovative ideas to life
         in just one weekend. Whether it&apos;s 2am-debugging with cookies or
@@ -18,7 +18,7 @@ const AboutSection = () => {
       <div className="my-8 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
         <Stat stat="30" caption="hours">
           Hack the Nest is a 30-hour event starting the morning of Saturday,
-          September 20 and ending around noon of Sunday, September 21.
+          March 20, and ending around noon on Sunday, March 21.
         </Stat>
         <Stat stat="200" caption="hackers">
           Hack the Nest will be the DMV area&apos;s (and one of the

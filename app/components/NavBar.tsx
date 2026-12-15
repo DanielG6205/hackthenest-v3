@@ -38,7 +38,7 @@ const NavBar = async () => {
           faq
         </Link>
         <Link href="/#sponsors">
-          sponsors
+          past sponsors
         </Link>
         {/* <NavItem to="about">about</NavItem> */}
         {/* <NavItem href="/" to="schedule">schedule</NavItem> */}

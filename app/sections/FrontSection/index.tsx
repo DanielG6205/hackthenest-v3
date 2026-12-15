@@ -1,16 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-// import { Link } from "react-scroll";
-import Link from "next/link"
 import useHackerText from "utils/useHackerText";
 
 
 const FrontSection = () => {
   const [name, animateName] = useHackerText("Hack the Nest");
-  const [date, animateDate] = useHackerText("09.20.25 - 09.21.25");
+  const [date, animateDate] = useHackerText("03.20.27 - 03.21.27");
   const [location, animateLocation] = useHackerText("Tysons Corner, VA");
-  const [register, animateRegister] = useHackerText("Registration Closed!");
+  const [register, animateRegister] = useHackerText("Coming Soon!");
 
   useEffect(() => {
     animateName();
@@ -36,13 +34,14 @@ const FrontSection = () => {
             <p>Registration is open! Login here. </p>
           </div> */}
           <div className="flex flex-col gap-2">
-            <Link
+            <button
               className="gradient-bg mx-auto w-full rounded-md bg-white px-6 py-4 text-center font-mono text-lg font-medium text-black shadow-md shadow-grey duration-200 ease-in-out hover:shadow-lg hover:shadow-blue-light"
-              href="/login"
+              type="button"
+              disabled
               onMouseOver={() => animateRegister({ duration: 500 })}
             >
               {register}
-            </Link>
+            </button>
           </div>
         </div>
       </div>

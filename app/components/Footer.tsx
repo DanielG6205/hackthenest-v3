@@ -90,7 +90,7 @@ const Footer = () => {
               MLH Code of Conduct
             </a> */}
             <p>hello@hackthenest.org</p>
-            <p>© Hack the Nest 2025</p>
+            <p>© Hack the Nest 2026</p>
           </div>
         </div>
       </div>
