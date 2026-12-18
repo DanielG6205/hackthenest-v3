@@ -9,15 +9,16 @@ datasource db {
 }
 
 model User {
-  email        String        @id
-  qr           String        @unique
-  check        Boolean       @default(false)
-  completed    Completed[]
-  hackerApp    HackerApp?
-  volunteerApp VolunteerApp?
+  email         String              @id
+  registrations Registration[]
+  qr            String              @unique @default(uuid())
+  check         Boolean             @default(false)
+  completed     Completed[]
+  hackerApp     LegacyHackerApp?
+  volunteerApp  LegacyVolunteerApp?
 }
 
-model HackerApp {
+model LegacyHackerApp {
   firstName  String?
   lastName   String?
   phone      String?
@@ -33,9 +34,11 @@ model HackerApp {
   privacy    Boolean?
   user       User     @relation(fields: [userEmail], references: [email], onDelete: Cascade)
   userEmail  String   @id
+
+  @@map("HackerApp")
 }
 
-model VolunteerApp {
+model LegacyVolunteerApp {
   firstName   String?
   lastName    String?
   phone       String?
@@ -46,6 +49,8 @@ model VolunteerApp {
   shirt       String?
   user        User    @relation(fields: [userEmail], references: [email], onDelete: Cascade)
   userEmail   String  @id
+
+  @@map("VolunteerApp")
 }
 
 enum Item {
@@ -59,4 +64,77 @@ model Completed {
   item Item     @id
   time DateTime @default(now())
   user User[]
+}
+
+model Event {
+  id               Int            @id @default(autoincrement())
+  year             Int?           @unique // Unknown for pre-migration records
+  name             String
+  startsAt         DateTime?
+  endsAt           DateTime?
+  registrationOpen Boolean        @default(false)
+  registrations    Registration[]
+}
+
+enum RSVPStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+}
+
+model Registration {
+  id           Int           @id @default(autoincrement())
+  userEmail    String
+  eventId      Int
+  user         User          @relation(fields: [userEmail], references: [email])
+  event        Event         @relation(fields: [eventId], references: [id])
+  hackerApp    HackerApp?
+  volunteerApp VolunteerApp?
+  qr           String        @unique @default(uuid())
+  rsvp         RSVPStatus    @default(PENDING)
+  checkedIn    Boolean       @default(false)
+  checkedInAt  DateTime?
+  createdAt    DateTime?     @default(now())
+
+  @@unique([userEmail, eventId])
+  @@index([eventId])
+}
+
+model HackerApp {
+  firstName      String?
+  lastName       String?
+  phone          String?
+  age            Int?
+  yog            Int?
+  school         String?
+  country        String?
+  diet           String?
+  shirt          String?
+  experience     Int?
+  outreach       String?
+  conduct        Boolean?
+  privacy        Boolean?
+  registrationId Int          @id
+  registration   Registration @relation(fields: [registrationId], references: [id])
+  submitted      Boolean      @default(false)
+  submittedAt    DateTime?
+
+  @@map("EventHackerApp")
+}
+
+model VolunteerApp {
+  firstName      String?
+  lastName       String?
+  phone          String?
+  age            Int?
+  role           String? // volunteer, mentor, judge, sponsor
+  affiliation    String? // school/company
+  diet           String?
+  shirt          String?
+  registrationId Int          @id
+  registration   Registration @relation(fields: [registrationId], references: [id])
+  submitted      Boolean      @default(false)
+  submittedAt    DateTime?
+
+  @@map("EventVolunteerApp")
 }

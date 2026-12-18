@@ -1,10 +1,7 @@
 import Image from "next/image";
-import { getProviders } from "next-auth/react";
 import LoginButton from "./LoginButton";
 
-const Login = async () => {
-  const providers = await getProviders();
-
+const Login = () => {
   return (
     <div className="w-screen bg-black">
       <div className="mx-auto flex min-h-screen w-80 flex-col items-center justify-center gap-4 py-16">
@@ -22,7 +19,7 @@ const Login = async () => {
         </h1>
 
         <LoginButton
-          provider={providers?.google.id}
+          provider="google"
           prompt="Continue with Google"
         >
           <svg
@@ -34,7 +31,7 @@ const Login = async () => {
           </svg>
         </LoginButton>
         <LoginButton
-          provider={providers?.github.id}
+          provider="github"
           prompt="Continue with GitHub"
         >
           <svg

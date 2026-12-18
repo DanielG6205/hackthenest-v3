@@ -1,10 +1,9 @@
-import bcrypt from "bcrypt";
+import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import QRCode from "react-qr-code";
-import { authOptions } from "app/api/auth/[...nextauth]/route";
 import AuthNav from "app/components/AuthNav";
-import { prisma } from "db";
-import completed from "utils/completed";
+import { authOptions } from "utils/auth";
+import { participantEvent, currentYear } from "utils/event";
 import Confirmation from "./Confirmation";
 import DashboardButton from "./DashboardButton";
 
@@ -14,54 +13,57 @@ interface Props {
 
 const Dashboard = async ({ searchParams }: Props) => {
   const session = await getServerSession(authOptions);
-  const { email } = session!.user!;
-  const hashedEmail = await bcrypt.hash(email, 8);
-
-  const user = await prisma.user.upsert({
-    where: { email },
-    update: {},
-    create: { email, qr: hashedEmail },
-    include: { completed: true },
-  });
+  if (!session?.user?.email) redirect("/login");
+  const { event, registration } = await participantEvent(session.user.email);
+  const available = event.registrationOpen ? "INCOMPLETE" : "UNAVAILABLE";
 
   return (
     <div className="min-h-screen bg-black">
       <AuthNav />
       <section className="pt-32">
-        <h2 className="gradient-text mb-8">dashboard</h2>
+        <h2 className="gradient-text mb-8">dashboard {currentYear}</h2>
         <h3 className="mb-8 text-3xl font-semibold text-gold">
           welcome back, {session?.user?.name ?? session?.user?.email}
         </h3>
 
-        <Confirmation confirm={searchParams.confirm} />
+        {!event.registrationOpen && <p>Registration is closed.</p>}
+        <Confirmation
+          confirm={
+            (searchParams.confirm === "hackerapp" &&
+              registration?.hackerApp?.submitted) ||
+            (searchParams.confirm === "volunteerapp" &&
+              registration?.volunteerApp?.submitted)
+              ? searchParams.confirm
+              : undefined
+          }
+        />
 
         <div className="flex w-full flex-col gap-8 lg:flex-row">
-          <div className="rounded-md bg-white p-4">
-            <QRCode className="mx-auto" size={224} value={user.email} />
-          </div>
+          {registration && (
+            <div className="rounded-md bg-white p-4">
+              <QRCode className="mx-auto" size={224} value={registration.qr} />
+            </div>
+          )}
           <div className="flex w-full flex-col gap-8">
             <DashboardButton
               name="hacker registration"
-              href="/dashboard" // /app/hacker 
+              href="/app/hacker"
               status={
-                completed(user.completed, "HACKERAPP")
-                  ? "COMPLETE"
-                  : "INCOMPLETE"
+                registration?.hackerApp?.submitted ? "COMPLETE" : available
               }
             />
             <DashboardButton
               name="volunteer registration"
-              href="/dashboard "// /app/volunteer
+              href="/app/volunteer"
               status={
-                completed(user.completed, "VOLUNTEERAPP")
-                  ? "COMPLETE"
-                  : "INCOMPLETE"
+                registration?.volunteerApp?.submitted ? "COMPLETE" : available
               }
             />
             <DashboardButton
               name="rsvp"
-              href="/dashboard" //
-              status="INCOMPLETE"
+              status={
+                registration?.rsvp === "CONFIRMED" ? "COMPLETE" : "UNAVAILABLE"
+              }
             />
           </div>
         </div>

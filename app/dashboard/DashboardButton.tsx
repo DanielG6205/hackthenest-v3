@@ -27,6 +27,7 @@ const DashboardButton = ({ name, href, status }: Props) => {
   return (
     <div className="flex h-16 w-full items-center gap-1 bg-black font-mono">
       <button
+        disabled={status !== "INCOMPLETE"}
         className={classNames(
           "flex h-full w-full items-center rounded-l-md px-6 text-lg text-black",
           {

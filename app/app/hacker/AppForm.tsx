@@ -3,83 +3,33 @@
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { HackerApp } from "@prisma/client";
-import { useRouter } from "next/navigation";
-import { SubmitHandler, useForm } from "react-hook-form";
-import { z } from "zod";
+import { useForm } from "react-hook-form";
 import countries from "utils/countries";
 import ApplicationDropdown from "../ApplicationDropdown";
 import ApplicationInput from "../ApplicationInput";
-
-// min in case delete to empty string
-const schema = z.object({
-  firstName: z.string().min(1, { message: "*" }),
-  lastName: z.string().min(1, { message: "*" }),
-  phone: z
-    .string()
-    .min(1, { message: "*" })
-    .regex(/^\d{10}$/, { message: "* please check formatting" }),
-  age: z.number(),
-  yog: z.number(),
-  school: z
-    .string()
-    .min(1, { message: "*" })
-    .refine(
-      (val) =>
-        val
-          .trim()
-          .split(" ")
-          .every((word) => word.match(/^[A-Z].*$/)),
-      { message: "* please capitalize each word" }
-    )
-    .optional(),
-  country: z.string(),
-  diet: z.string(),
-  shirt: z.string(),
-  experience: z.number(),
-  outreach: z.string(),
-  conduct: z.literal(true),
-  privacy: z.literal(true),
-});
+import { hackerSchema } from "../schemas";
+import useApplication from "../useApplication";
 
 interface Props {
+  year: number;
   app?: HackerApp;
 }
 
-const AppForm = ({ app }: Props) => {
-  const {
-    register,
-    handleSubmit,
-    formState: { isDirty, errors },
-    control,
-    getValues,
-    reset,
-    setFocus,
-  } = useForm<HackerApp>({
+const AppForm = ({ app, year }: Props) => {
+  const schema = hackerSchema(year);
+  const form = useForm<HackerApp>({
     defaultValues: app,
     resolver: zodResolver(schema),
     shouldFocusError: false,
   });
-
-  const router = useRouter();
-
-  useEffect(() => {
-    const existentValues = Object.fromEntries(
-      Object.entries(getValues()).filter(([k, v]) => !!v && v !== "")
-    );
-    schema.safeParse(existentValues);
-
-    if (!isDirty) return () => null;
-
-    const interval = setTimeout(async () => {
-      await fetch("/api/app/hacker/save", {
-        method: "POST",
-        body: JSON.stringify(getValues()),
-      });
-      reset({}, { keepValues: true });
-    }, 2000);
-
-    return () => clearTimeout(interval);
-  }, [getValues, isDirty, reset]);
+  const {
+    register,
+    handleSubmit,
+    formState: { isSubmitting, errors },
+    control,
+    setFocus,
+  } = form;
+  const { error, onSubmit } = useApplication("hacker", year, form);
 
   // set focus to top-most error field on submission
   useEffect(() => {
@@ -88,15 +38,6 @@ const AppForm = ({ app }: Props) => {
       setFocus(firstError);
     }
   }, [errors, setFocus]);
-
-  const onSubmit: SubmitHandler<HackerApp> = async (data) => {
-    await fetch("/api/app/hacker/submit", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
-
-    router.push("/dashboard?confirm=hackerapp");
-  };
 
   return (
     <form
@@ -152,12 +93,10 @@ const AppForm = ({ app }: Props) => {
         <ApplicationDropdown
           fieldName="year of graduation"
           name="yog"
-          options={[
-            { value: 2025, label: "2026" },
-            { value: 2026, label: "2027" },
-            { value: 2027, label: "2028" },
-            { value: 2028, label: "2029" },
-          ]}
+          options={Array.from({ length: 4 }, (_, i) => ({
+            value: year + i,
+            label: String(year + i),
+          }))}
           control={control}
           error={errors.yog}
         />
@@ -283,7 +222,11 @@ const AppForm = ({ app }: Props) => {
             </span>
           </div>
         </div>
-        <button className="gradient-bg mx-auto h-fit w-full self-end rounded-md bg-white px-6 py-4 text-center text-lg font-medium text-black">
+        {error && <p role="alert">{error}</p>}
+        <button
+          disabled={isSubmitting}
+          className="gradient-bg mx-auto h-fit w-full self-end rounded-md bg-white px-6 py-4 text-center text-lg font-medium text-black"
+        >
           Submit
         </button>
       </div>

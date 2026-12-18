@@ -1,5 +1,11 @@
-import { HackerApp, VolunteerApp } from "@prisma/client";
-import { Control, Controller, FieldError, Merge } from "react-hook-form";
+import {
+  Control,
+  Controller,
+  FieldValues,
+  Path,
+  FieldError,
+  Merge,
+} from "react-hook-form";
 import Select from "react-select";
 
 interface Option {
@@ -7,15 +13,15 @@ interface Option {
   label: string;
 }
 
-interface Props {
+interface Props<T extends FieldValues> {
   // displayed above field
   fieldName: string;
   // internal name
-  name: keyof HackerApp | keyof VolunteerApp;
+  name: Path<T>;
   // options list
   options: Option[];
   // control from RHF
-  control: Control<any>;
+  control: Control<T>;
   // error message
   error:
     | Merge<
@@ -25,13 +31,13 @@ interface Props {
     | undefined;
 }
 
-const ApplicationDropdown = ({
+const ApplicationDropdown = <T extends FieldValues>({
   fieldName,
   name,
   options,
   control,
   error,
-}: Props) => {
+}: Props<T>) => {
   return (
     <div>
       <h3>

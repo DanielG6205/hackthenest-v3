@@ -5,11 +5,11 @@ import Link from "next/link";
 import useHackerText from "utils/useHackerText";
 
 
-const FrontSection = () => {
+const FrontSection = ({ open }: { open: boolean }) => {
   const [name, animateName] = useHackerText("Hack the Nest");
   const [date, animateDate] = useHackerText("03.20.27 - 03.21.27");
   const [location, animateLocation] = useHackerText("Tysons Corner, VA");
-  const [register, animateRegister] = useHackerText("Coming Soon!");
+  const [register, animateRegister] = useHackerText(open ? "Register Now!" : "Coming Soon!");
 
   useEffect(() => {
     animateName();

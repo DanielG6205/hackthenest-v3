@@ -3,65 +3,32 @@
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { VolunteerApp } from "@prisma/client";
-import { useRouter } from "next/navigation";
-import { SubmitHandler, useForm } from "react-hook-form";
-import { z } from "zod";
+import { useForm } from "react-hook-form";
 import ApplicationDropdown from "../ApplicationDropdown";
 import ApplicationInput from "../ApplicationInput";
-
-// min in case delete to empty string
-const schema = z.object({
-  firstName: z.string().min(1, { message: "*" }),
-  lastName: z.string().min(1, { message: "*" }),
-  phone: z
-    .string()
-    .min(1, { message: "*" })
-    .regex(/^\d{10}$/, { message: "* please check formatting" }),
-  affiliation: z.string(),
-  role: z.string(),
-  diet: z.string(),
-  shirt: z.string(),
-});
+import { volunteerSchema } from "../schemas";
+import useApplication from "../useApplication";
 
 interface Props {
+  year: number;
   app?: VolunteerApp;
 }
 
-const AppForm = ({ app }: Props) => {
-  const {
-    register,
-    handleSubmit,
-    formState: { isDirty, errors },
-    control,
-    getValues,
-    reset,
-    setFocus,
-  } = useForm<VolunteerApp>({
+const AppForm = ({ app, year }: Props) => {
+  const schema = volunteerSchema;
+  const form = useForm<VolunteerApp>({
     defaultValues: app,
     resolver: zodResolver(schema),
     shouldFocusError: false,
   });
-
-  const router = useRouter();
-
-  useEffect(() => {
-    const existentValues = Object.fromEntries(
-      Object.entries(getValues()).filter(([k, v]) => !!v && v !== "")
-    );
-    schema.safeParse(existentValues);
-
-    if (!isDirty) return () => null;
-
-    const interval = setTimeout(async () => {
-      await fetch("/api/app/volunteer/save", {
-        method: "POST",
-        body: JSON.stringify(getValues()),
-      });
-      reset({}, { keepValues: true });
-    }, 2000);
-
-    return () => clearTimeout(interval);
-  }, [getValues, isDirty, reset]);
+  const {
+    register,
+    handleSubmit,
+    formState: { isSubmitting, errors },
+    control,
+    setFocus,
+  } = form;
+  const { error, onSubmit } = useApplication("volunteer", year, form);
 
   // set focus to top-most error field on submission
   useEffect(() => {
@@ -70,15 +37,6 @@ const AppForm = ({ app }: Props) => {
       setFocus(firstError);
     }
   }, [errors, setFocus]);
-
-  const onSubmit: SubmitHandler<VolunteerApp> = async (data) => {
-    await fetch("/api/app/volunteer/submit", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
-
-    router.push("/dashboard?confirm=volunteerapp");
-  };
 
   return (
     <form
@@ -159,7 +117,11 @@ const AppForm = ({ app }: Props) => {
           control={control}
           error={errors.shirt}
         />
-        <button className="gradient-bg mx-auto h-fit w-full self-end rounded-md bg-white px-6 py-4 text-center text-lg font-medium text-black">
+        {error && <p role="alert">{error}</p>}
+        <button
+          disabled={isSubmitting}
+          className="gradient-bg mx-auto h-fit w-full self-end rounded-md bg-white px-6 py-4 text-center text-lg font-medium text-black"
+        >
           Submit
         </button>
       </div>

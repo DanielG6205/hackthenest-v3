@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { currentEvent } from "utils/event";
 import Footer from "./components/Footer";
 import NavBar from "./components/NavBar";
 import AboutSection from "./sections/AboutSection";
@@ -6,9 +7,11 @@ import FAQSection from "./sections/FAQSection";
 import FrontSection from "./sections/FrontSection";
 import ScheduleSection from "./sections/ScheduleSection";
 import SponsorsSection from "./sections/SponsorsSection";
-import RecapSection from "./sections/RecapSection";
 
 const MainPage = async () => {
+    const event = process.env.DATABASE_URL
+        ? await currentEvent().catch(() => null)
+        : null;
     return (
         <div className="gradient-bg relative text-white">
             <div className="absolute left-0 top-0 h-full w-full">
@@ -23,7 +26,7 @@ const MainPage = async () => {
             </div>
             <NavBar />
             <main className="relative z-0">
-                <FrontSection />
+                <FrontSection open={event?.registrationOpen ?? false} />
                 <AboutSection />
                 <ScheduleSection />
                 <FAQSection />

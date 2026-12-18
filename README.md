@@ -50,3 +50,40 @@ from hackathons. This website serves as both an informational asset to potential
 ### Images
 
 - [Social Media Icons](https://fontawesome.com/docs)
+
+## Event registration rollout
+
+Use the repository's Prisma 5 CLI via `pnpm exec prisma`. Keep the MySQL URLs
+in the ignored root `.env`. VS Code uses the Prisma extension's compatible
+language server for this schema. Never point a shadow database at participant data.
+
+The first release needs a coordinated cutover. The Vercel build checks
+migration status and fails on pending migrations. It no longer runs migrations.
+
+1. **Prepare.** Rehearse against an isolated MySQL database. Before touching
+   the shared database, pause writes on every old deployment (including dashboard
+   visits, autosaves and admin jobs), take a snapshot and verify it restores.
+   Record counts for User, HackerApp, VolunteerApp and each completion item.
+2. **Copy and verify.** With the target confirmed, run `pnpm exec prisma migrate deploy`.
+   This creates the event tables and copies the historical records in a transaction.
+   Run `node prisma/verify-legacy.cjs` before any new users register. Expect zero
+   mismatches, matching counts and an empty, closed 2027 event. The check compares
+   every application field, completion flag, RSVP, QR code and check-in.
+   If checks fail, keep writes paused and investigate. The original tables remain
+   intact. Before any new writes, the previous release can still read those tables.
+   Never reset the shared database or replay the import over an existing copy.
+3. **Switch releases.** Deploy with `CURRENT_EVENT_YEAR=2027` (the default).
+   Retire the previous writers. Verify sign-in, dashboard and admin counts before
+   setting the event's `registrationOpen` to true. After new writes, preserve the
+   new tables and reconcile changes before rolling back. Restoring an old snapshot
+   alone would lose new submissions.
+
+The legacy event has no assigned year. Shared completion times cannot establish
+individual submission dates, so historical timestamps remain null. Admin users
+and email endpoints default to the configured year and accept `?year=legacy`
+or a four-digit year. The users endpoint returns registrations with `userEmail`
+and both applications. The incomplete list contains hacker drafts only.
+
+For another year, insert a closed Event with a unique year and name, update
+`CURRENT_EVENT_YEAR`, and redeploy. Public event copy and dates are still
+maintained separately. Do not rerun the historical import.
