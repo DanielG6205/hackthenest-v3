@@ -3,14 +3,6 @@ import { getToken } from "next-auth/jwt";
 
 export const middleware = async (req: NextRequest) => {
   const { nextUrl: url } = req;
-  if (["/dashboard", "/app", "/api/app", "/api/admin"].some(
-    (path) => url.pathname === path || url.pathname.startsWith(path + "/")
-  )) {
-    return new NextResponse("Registration is temporarily paused for maintenance.", {
-      status: 503,
-      headers: { "Retry-After": "300", "Cache-Control": "no-store" },
-    });
-  }
   const token = await getToken({ req });
 
   if (url.pathname.startsWith("/api/admin")) {
