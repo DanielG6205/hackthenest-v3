@@ -31,7 +31,7 @@ const RecapSection = () => {
                         <FadeInImage src='/recap-page/recap1.png' alt="Image1" />
                     </div>
                     <div className="relative -ml-32 -mt-10 z-10">
-                        <FadeInStat stat="150" caption="hackers" alt="Stat1" />
+                        <FadeInStat stat="200+" caption="attendees" alt="Stat1" />
                     </div>
                 </div>
 
@@ -49,7 +49,7 @@ const RecapSection = () => {
                         <FadeInImage src='/recap-page/recap3.png' alt="Image3" />
                     </div>
                     <div className="relative -ml-10 -mt-10 z-10">
-                        <FadeInStat stat="$10,000+" caption="in prizes" alt="Stat3" />
+                        <FadeInStat stat="$20,000" caption="in prizes" alt="Stat3" />
                     </div>
                 </div>
                 <div className="flex justify-end">
